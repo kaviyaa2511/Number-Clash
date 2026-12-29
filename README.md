@@ -1,4 +1,4 @@
-# Tectonic Puzzle Solver
+# Number Clash
  
 A Python project that solves the Tectonic (Suguru) number puzzle with **backtracking** and **branch and bound**, simulates both, and compares them. Built for a Design and Analysis of Algorithms (DAA) course.
  
@@ -63,7 +63,7 @@ The lower bound is the sum of `max(A, B)` over all regions. A board with a bound
 ## Project structure
  
 ```text
-tectonic-solver/
+Number-Clash/
 ├── main.py                  # Starts the simulation
 ├── requirements.txt
 ├── core/
@@ -98,7 +98,7 @@ Requires Python 3.10 or later.
  
 ```bash
 git clone <your-repository-url>
-cd tectonic-solver
+cd Number-Clash
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt

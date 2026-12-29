@@ -45,7 +45,7 @@
     }
 
     .board-frame {
-      padding: 5px;
+      padding: 6px;
       border-radius: 16px;
       background: linear-gradient(135deg, #ff4d6d, #ff9e00, #ffd60a, #06d6a0, #118ab2, #9b5de5);
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
@@ -85,15 +85,15 @@
       transform: scale(0.94);
     }
 
-    /* 8 Punchy, High-Saturation Box Colors */
-    .r0 { background-color: #ff758f; } /* Coral Rose */
-    .r1 { background-color: #ff9f43; } /* Tangerine */
-    .r2 { background-color: #ffe066; } /* Canary Yellow */
-    .r3 { background-color: #52e5a0; } /* Emerald Mint */
-    .r4 { background-color: #48cae4; } /* Electric Aqua */
-    .r5 { background-color: #6ea8fe; } /* Cobalt Sky */
-    .r6 { background-color: #b197fc; } /* Vivid Violet */
-    .r7 { background-color: #f783ac; } /* Hot Pink */
+    /* 8 Vibrant Box Colors */
+    .r0 { background-color: #ff758f; }
+    .r1 { background-color: #ff9f43; }
+    .r2 { background-color: #ffe066; }
+    .r3 { background-color: #52e5a0; }
+    .r4 { background-color: #48cae4; }
+    .r5 { background-color: #6ea8fe; }
+    .r6 { background-color: #b197fc; }
+    .r7 { background-color: #f783ac; }
 
     .cell.mark {
       color: rgba(15, 23, 42, 0.55);
@@ -169,16 +169,17 @@
 
   <script>
     const N = 8;
-    // Complete 8x8 region grid (values 0-7 map to .r0 - .r7)
-    const regions = [,
- ,
- ,
- ,
- ,
- ,
- ,
-      [0, 4, 4, 4, 3, 3, 3, 7]
+    const regionMap = [
+      "00112222",
+      "01112552",
+      "01665572",
+      "06665777",
+      "06443377",
+      "04443337",
+      "04443337",
+      "04443337"
     ];
+    const regions = regionMap.map(row => row.split("").map(Number));
 
     const grid = Array.from({ length: N }, () => Array(N).fill(0));
     const boardEl = document.getElementById("board");

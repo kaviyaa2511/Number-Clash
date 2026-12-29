@@ -9,7 +9,7 @@
       --size: 56px;
       --bg-gradient: linear-gradient(135deg, #1e1b4b 0%, #311042 50%, #0f172a 100%);
       --card-bg: rgba(255, 255, 255, 0.08);
-      --border: #1e293b;
+      --region-border: #0f172a;
     }
 
     body {
@@ -38,20 +38,28 @@
     h1 {
       margin: 0;
       font-size: 1.8rem;
-      background: linear-gradient(90deg, #f472b6, #a78bfa, #38bdf8);
+      background: linear-gradient(90deg, #f472b6, #facc15, #34d399, #38bdf8, #c084fc);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       letter-spacing: 0.5px;
+    }
+
+    /* Colorful glowing outer frame around the puzzle box */
+    .board-frame {
+      padding: 5px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ff4d6d, #ff9e00, #ffd60a, #06d6a0, #118ab2, #9b5de5);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
 
     .board {
       display: grid;
       grid-template-columns: repeat(8, var(--size));
       grid-template-rows: repeat(8, var(--size));
-      border: 4px solid var(--border);
+      background: var(--region-border);
+      border: 3px solid var(--region-border);
       border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
     }
 
     .cell {
@@ -62,13 +70,15 @@
       font-size: 28px;
       cursor: pointer;
       user-select: none;
-      border: 1px solid rgba(15, 23, 42, 0.22);
+      border-style: solid;
+      border-color: rgba(15, 23, 42, 0.25);
+      border-width: 1px;
       padding: 0;
       transition: transform 0.1s ease, filter 0.15s ease;
     }
 
     .cell:hover {
-      filter: brightness(1.08);
+      filter: brightness(1.1) saturate(1.15);
       z-index: 1;
     }
 
@@ -76,41 +86,41 @@
       transform: scale(0.94);
     }
 
-    /* 8 Vibrant Pastel Region Colors */
-    .r0 { background-color: #fda4af; } /* Rose Pink */
-    .r1 { background-color: #fdba74; } /* Warm Peach */
-    .r2 { background-color: #fde047; } /* Sunny Yellow */
-    .r3 { background-color: #86efac; } /* Mint Green */
-    .r4 { background-color: #67e8f9; } /* Bright Cyan */
-    .r5 { background-color: #93c5fd; } /* Sky Blue */
-    .r6 { background-color: #c4b5fd; } /* Soft Lavender */
-    .r7 { background-color: #f0abfc; } /* Orchid Purple */
+    /* 8 Punchy, High-Saturation Box Colors */
+    .r0 { background-color: #ff758f; } /* Coral Rose */
+    .r1 { background-color: #ff9f43; } /* Tangerine */
+    .r2 { background-color: #ffe066; } /* Canary Yellow */
+    .r3 { background-color: #52e5a0; } /* Emerald Mint */
+    .r4 { background-color: #48cae4; } /* Electric Aqua */
+    .r5 { background-color: #6ea8fe; } /* Cobalt Sky */
+    .r6 { background-color: #b197fc; } /* Vivid Violet */
+    .r7 { background-color: #f783ac; } /* Hot Pink */
 
     .cell.mark {
-      color: rgba(15, 23, 42, 0.45);
+      color: rgba(15, 23, 42, 0.55);
       font-size: 18px;
       font-weight: 700;
     }
 
     .cell.queen {
-      color: #1e1b4b;
-      text-shadow: 0 2px 4px rgba(255, 255, 255, 0.6);
+      color: #0f172a;
+      text-shadow: 0 2px 6px rgba(255, 255, 255, 0.75);
       font-size: 32px;
     }
 
     .cell.conflict {
       background-image: repeating-linear-gradient(
         45deg,
-        rgba(220, 38, 38, 0.35),
-        rgba(220, 38, 38, 0.35) 8px,
-        rgba(239, 68, 68, 0.55) 8px,
-        rgba(239, 68, 68, 0.55) 16px
+        rgba(220, 38, 38, 0.38),
+        rgba(220, 38, 38, 0.38) 8px,
+        rgba(239, 68, 68, 0.62) 8px,
+        rgba(239, 68, 68, 0.62) 16px
       );
-      animation: pulse 1s infinite alternate;
+      animation: pulse 0.9s infinite alternate;
     }
 
     @keyframes pulse {
-      from { box-shadow: inset 0 0 0 2px #dc2626; }
+      from { box-shadow: inset 0 0 0 2px #b91c1c; }
       to   { box-shadow: inset 0 0 0 4px #ef4444; }
     }
 
@@ -132,24 +142,26 @@
       padding: 10px 20px;
       border-radius: 10px;
       border: none;
-      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      background: linear-gradient(135deg, #ff4d6d, #9b5de5);
       color: #fff;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(236, 72, 153, 0.35);
+      box-shadow: 0 4px 14px rgba(255, 77, 109, 0.4);
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
     button#reset:hover {
       transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(236, 72, 153, 0.5);
+      box-shadow: 0 6px 18px rgba(155, 93, 229, 0.55);
     }
   </style>
 </head>
 <body>
   <div class="app">
     <h1>♛ Queens Puzzle</h1>
-    <div id="board" class="board" role="grid" aria-label="Colorful 8 by 8 Queens board"></div>
+    <div class="board-frame">
+      <div id="board" class="board" role="grid" aria-label="Colorful 8 by 8 Queens board"></div>
+    </div>
     <div class="controls">
       <div id="message">Click once for ×, twice for ♛</div>
       <button id="reset" type="button">Reset</button>
@@ -158,7 +170,6 @@
 
   <script>
     const N = 8;
-    // Pre-defined 8-region map (values 0-7 correspond to .r0 - .r7)
     const regions = [,
  ,
  ,
@@ -169,7 +180,6 @@
       [7, 7, 7, 7, 7, 7, 7, 7]
     ];
 
-    // State per cell: 0 = empty, 1 = X marker, 2 = Queen
     const grid = Array.from({ length: N }, () => Array(N).fill(0));
     const boardEl = document.getElementById("board");
     const msgEl = document.getElementById("message");
@@ -200,6 +210,24 @@
       return { bad, count: queens.length };
     }
 
+    function applyRegionBorders(btn, r, c) {
+      const reg = regions[r][c];
+      const thick = "3px";
+      const thin = "1px";
+      const dark = "#0f172a";
+      const faint = "rgba(15, 23, 42, 0.22)";
+
+      btn.style.borderTopWidth = (r === 0 || regions[r - 1][c] !== reg) ? thick : thin;
+      btn.style.borderBottomWidth = (r === N - 1 || regions[r + 1][c] !== reg) ? thick : thin;
+      btn.style.borderLeftWidth = (c === 0 || regions[r][c - 1] !== reg) ? thick : thin;
+      btn.style.borderRightWidth = (c === N - 1 || regions[r][c + 1] !== reg) ? thick : thin;
+
+      btn.style.borderTopColor = (r === 0 || regions[r - 1][c] !== reg) ? dark : faint;
+      btn.style.borderBottomColor = (r === N - 1 || regions[r + 1][c] !== reg) ? dark : faint;
+      btn.style.borderLeftColor = (c === 0 || regions[r][c - 1] !== reg) ? dark : faint;
+      btn.style.borderRightColor = (c === N - 1 || regions[r][c + 1] !== reg) ? dark : faint;
+    }
+
     function render() {
       const { bad, count } = getConflicts();
       boardEl.innerHTML = "";
@@ -209,6 +237,7 @@
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = `cell r${regions[r][c]}`;
+          applyRegionBorders(btn, r, c);
 
           if (grid[r][c] === 1) {
             btn.textContent = "×";

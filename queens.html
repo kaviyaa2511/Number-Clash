@@ -3,123 +3,241 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Queens Game</title>
+  <title>Colorful Queens Puzzle</title>
   <style>
     :root {
       --size: 56px;
-      --light: #f3f4f6;
-      --dark: #cbd5e1;
-      --queen: #dc2626;
-      --conflict: rgba(239, 68, 68, 0.35);
-      --border: #334155;
+      --bg-gradient: linear-gradient(135deg, #1e1b4b 0%, #311042 50%, #0f172a 100%);
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --border: #1e293b;
     }
+
     body {
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       display: grid;
       place-items: center;
       min-height: 100vh;
       margin: 0;
-      background: #0f172a;
+      background: var(--bg-gradient);
       color: #f8fafc;
     }
-    .app { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding: 28px 32px;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      background: linear-gradient(90deg, #f472b6, #a78bfa, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.5px;
+    }
+
     .board {
       display: grid;
       grid-template-columns: repeat(8, var(--size));
       grid-template-rows: repeat(8, var(--size));
-      border: 3px solid var(--border);
-      border-radius: 6px;
+      border: 4px solid var(--border);
+      border-radius: 12px;
       overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
     }
+
     .cell {
       width: var(--size);
       height: var(--size);
       display: grid;
       place-items: center;
-      font-size: 30px;
+      font-size: 28px;
       cursor: pointer;
       user-select: none;
-      border: none;
+      border: 1px solid rgba(15, 23, 42, 0.22);
       padding: 0;
+      transition: transform 0.1s ease, filter 0.15s ease;
     }
-    .cell.light { background: var(--light); color: #0f172a; }
-    .cell.dark  { background: var(--dark);  color: #0f172a; }
-    .cell.conflict { box-shadow: inset 0 0 0 999px var(--conflict); }
-    .cell.queen { color: var(--queen); font-weight: 700; }
-    .controls { display: flex; gap: 12px; align-items: center; }
-    button#reset {
-      padding: 8px 16px;
-      border-radius: 6px;
-      border: none;
-      background: #2563eb;
-      color: #fff;
+
+    .cell:hover {
+      filter: brightness(1.08);
+      z-index: 1;
+    }
+
+    .cell:active {
+      transform: scale(0.94);
+    }
+
+    /* 8 Vibrant Pastel Region Colors */
+    .r0 { background-color: #fda4af; } /* Rose Pink */
+    .r1 { background-color: #fdba74; } /* Warm Peach */
+    .r2 { background-color: #fde047; } /* Sunny Yellow */
+    .r3 { background-color: #86efac; } /* Mint Green */
+    .r4 { background-color: #67e8f9; } /* Bright Cyan */
+    .r5 { background-color: #93c5fd; } /* Sky Blue */
+    .r6 { background-color: #c4b5fd; } /* Soft Lavender */
+    .r7 { background-color: #f0abfc; } /* Orchid Purple */
+
+    .cell.mark {
+      color: rgba(15, 23, 42, 0.45);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .cell.queen {
+      color: #1e1b4b;
+      text-shadow: 0 2px 4px rgba(255, 255, 255, 0.6);
+      font-size: 32px;
+    }
+
+    .cell.conflict {
+      background-image: repeating-linear-gradient(
+        45deg,
+        rgba(220, 38, 38, 0.35),
+        rgba(220, 38, 38, 0.35) 8px,
+        rgba(239, 68, 68, 0.55) 8px,
+        rgba(239, 68, 68, 0.55) 16px
+      );
+      animation: pulse 1s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { box-shadow: inset 0 0 0 2px #dc2626; }
+      to   { box-shadow: inset 0 0 0 4px #ef4444; }
+    }
+
+    .controls {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    #message {
       font-weight: 600;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+    }
+
+    button#reset {
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      color: #fff;
+      font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 4px 12px rgba(236, 72, 153, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button#reset:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(236, 72, 153, 0.5);
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <h1>Queens Game</h1>
-    <div id="board" class="board" role="grid" aria-label="8 by 8 Queens board"></div>
+    <h1>♛ Queens Puzzle</h1>
+    <div id="board" class="board" role="grid" aria-label="Colorful 8 by 8 Queens board"></div>
     <div class="controls">
-      <div id="message">Place 8 queens</div>
+      <div id="message">Click once for ×, twice for ♛</div>
       <button id="reset" type="button">Reset</button>
     </div>
   </div>
 
   <script>
     const N = 8;
-    const queens = new Set(); // stores "r,c"
+    // Pre-defined 8-region map (values 0-7 correspond to .r0 - .r7)
+    const regions = [,
+ ,
+ ,
+ ,
+ ,
+ ,
+ ,
+      [7, 7, 7, 7, 7, 7, 7, 7]
+    ];
+
+    // State per cell: 0 = empty, 1 = X marker, 2 = Queen
+    const grid = Array.from({ length: N }, () => Array(N).fill(0));
     const boardEl = document.getElementById("board");
     const msgEl = document.getElementById("message");
 
     function getConflicts() {
-      const coords = [...queens].map(k => k.split(",").map(Number));
+      const queens = [];
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (grid[r][c] === 2) queens.push({ r, c, reg: regions[r][c] });
+        }
+      }
+
       const bad = new Set();
-      for (let i = 0; i < coords.length; i++) {
-        for (let j = i + 1; j < coords.length; j++) {
-          const [r1, c1] = coords[i];
-          const [r2, c2] = coords[j];
-          if (r1 === r2 || c1 === c2 || Math.abs(r1 - r2) === Math.abs(c1 - c2)) {
-            bad.add(`${r1},${c1}`);
-            bad.add(`${r2},${c2}`);
+      for (let i = 0; i < queens.length; i++) {
+        for (let j = i + 1; j < queens.length; j++) {
+          const a = queens[i], b = queens[j];
+          const sameRow = a.r === b.r;
+          const sameCol = a.c === b.c;
+          const sameRegion = a.reg === b.reg;
+          const touching = Math.abs(a.r - b.r) <= 1 && Math.abs(a.c - b.c) <= 1;
+
+          if (sameRow || sameCol || sameRegion || touching) {
+            bad.add(`${a.r},${a.c}`);
+            bad.add(`${b.r},${b.c}`);
           }
         }
       }
-      return bad;
+      return { bad, count: queens.length };
     }
 
     function render() {
-      const conflicts = getConflicts();
+      const { bad, count } = getConflicts();
       boardEl.innerHTML = "";
+
       for (let r = 0; r < N; r++) {
         for (let c = 0; c < N; c++) {
-          const key = `${r},${c}`;
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = `cell ${(r + c) % 2 === 0 ? "light" : "dark"}`;
-          if (queens.has(key)) {
+          btn.className = `cell r${regions[r][c]}`;
+
+          if (grid[r][c] === 1) {
+            btn.textContent = "×";
+            btn.classList.add("mark");
+          } else if (grid[r][c] === 2) {
             btn.textContent = "♛";
             btn.classList.add("queen");
           }
-          if (conflicts.has(key)) btn.classList.add("conflict");
+
+          if (bad.has(`${r},${c}`)) btn.classList.add("conflict");
+
           btn.addEventListener("click", () => {
-            queens.has(key) ? queens.delete(key) : queens.add(key);
+            grid[r][c] = (grid[r][c] + 1) % 3;
             render();
           });
+
           boardEl.appendChild(btn);
         }
       }
-      if (queens.size === N && conflicts.size === 0) {
-        msgEl.textContent = "Solved! All 8 queens are safe.";
+
+      if (count === N && bad.size === 0) {
+        msgEl.textContent = "🎉 Solved! Every region has a safe queen!";
       } else {
-        msgEl.textContent = `Queens placed: ${queens.size}/${N}` + (conflicts.size ? " (conflicts highlighted)" : "");
+        msgEl.textContent = `Queens: ${count}/${N}` + (bad.size ? " ⚠️ Conflict!" : "");
       }
     }
 
     document.getElementById("reset").addEventListener("click", () => {
-      queens.clear();
+      for (let r = 0; r < N; r++) grid[r].fill(0);
       render();
     });
 

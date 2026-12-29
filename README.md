@@ -64,15 +64,33 @@ Make sure you have the following installed on your machine:
 
 ## Project Structure
 ```text
-number-clash/
-├── public/              # Static assets, icons, and sound effects
-├── src/
-│   ├── components/      # UI components (Grid, Cell, Controls, Modals)
-│   ├── engine/          # Tectonic puzzle generator, solver, and validator
-│   ├── styles/          # Global themes and grid border styles
-│   └── App.js           # Main application entry point
-├── package.json
-└── README.md
+tectonic_puzzle_game/
+│
+├── main.py                  # Entry point: initializes the app, game loop, and UI states
+├── config.py                # Global constants (grid sizes, colors, fonts, animation delays)
+│
+├── core/                    # Pure game logic & data structures (independent of UI)
+│   ├── __init__.py
+│   ├── board.py             # Grid, Cell, and Region classes + rule validation logic
+│   └── generator.py         # Random region partitioning + clue removal (unique puzzle creator)
+│
+├── solvers/                 # DAA / Algorithm implementations
+│   ├── __init__.py
+│   ├── base_solver.py       # Abstract base class (tracks metrics: time, nodes, backtracks)
+│   ├── backtracking.py      # Standard recursive Backtracking solver
+│   └── branch_and_bound.py  # Optimized CSP solver (MRV heuristic + Forward Checking)
+│
+├── ui/                      # Visual rendering and user interaction
+│   ├── __init__.py
+│   ├── renderer.py          # Draws grid cells, thick region borders, numbers, and highlights
+│   ├── controls.py          # Buttons (New Game, Hint, Solve BT, Solve B&B, Difficulty)
+│   └── dashboard.py         # Side panel showing live algorithm metrics & comparison stats
+│
+├── assets/                  # Optional custom fonts, icons, or sound effects
+│   └── font.ttf
+│
+└── tests/                   # Unit tests to verify solver accuracy before UI integration
+    └── test_solvers.py      # Tests both algorithms on sample grids & benchmarks speed
 ```
 
 ## Contributing

@@ -1,105 +1,198 @@
-# Number-Clash
-
-**Number-Clash** is a digital implementation of the classic **Tectonic** (also known as *Suguru*) logic-based number placement puzzle. Challenge your deductive reasoning across irregular regions where numbers clash if they touch—even diagonally!
-
----
-
-## Table of Contents
-- [About the Game](#about-the-game)
-- [How to Play (Rules)](#how-to-play-rules)
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Getting Started](#getting-started)
-- [Project Structure](#project-structure)
+# Tectonic Puzzle Solver
+ 
+A Python project that solves the Tectonic (Suguru) number puzzle with **backtracking** and **branch and bound**, simulates both, and compares them. Built for a Design and Analysis of Algorithms (DAA) course.
+ 
+## Contents
+ 
+- [Puzzle rules](#puzzle-rules)
+- [Project status](#project-status)
+- [Algorithms](#algorithms)
+- [Project structure](#project-structure)
+- [Setup](#setup)
+- [Usage](#usage)
+- [Puzzle format](#puzzle-format)
+- [Solver interface](#solver-interface)
+- [Results](#results)
+- [Team](#team)
 - [Contributing](#contributing)
-- [License](#license)
-
----
-
-## About the Game
-Unlike traditional Sudoku, which relies on uniform 3×3 boxes, rows, and columns, **Number-Clash** divides the grid into irregular, polyomino-shaped regions of varying sizes. Every puzzle has a unique logical solution that requires zero guessing.
-
-## How to Play (Rules)
-To solve a **Number-Clash** board, fill every empty cell following two simple rules:
-1. **Region Rule:** A region of size N must contain every integer from 1 to N exactly once. (For example, a 4-cell region contains the numbers `1, 2, 3, 4`; a 1-cell region contains only `1`).
-2. **No-Clash (Adjacency) Rule:** Identical numbers **cannot** be placed in orthogonally or diagonally adjacent cells—even if those cells belong to different regions.
-
-## Features
-- **Multiple Grid Sizes & Difficulties:** Play quick 5×5 warmups or tackle massive, expert-level grids.
-- **Pencil Marks / Notes Mode:** Jot down candidate numbers inside cells to track possibilities.
-- **Smart Hints & Validation:** Highlight rule clashes in real time or request a logical step-by-step hint when stuck.
-- **Undo / Redo & Auto-Save:** Experiment freely with full move history and automatic progress saving.
-- **Responsive Design:** Seamless play across desktop and mobile devices with dark/light mode support.
-
-## Tech Stack
-- **Frontend:** [Insert Framework, e.g., React / Vue / Unity / Vanilla JS]
-- **Styling:** [Insert Styling Tool, e.g., Tailwind CSS / CSS Modules]
-- **Puzzle Generator & Solver:** [Insert Language/Algorithm, e.g., TypeScript / Python / Backtracking & Constraint Propagation]
-
-## Getting Started
-
-### Prerequisites
-Make sure you have the following installed on your machine:
-- [Node.js](https://nodejs.org) (v18+ recommended) — *Update if using another runtime*
-- `npm` or `yarn`
-
-### Installation
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com
-   cd number-clash
-   ```
-
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-
-3. **Run the development server:**
-   ```bash
-   npm run dev
-   ```
-
-4. Open your browser and navigate to `http://localhost:3000` (or the port shown in your terminal).
-
-## Project Structure
+ 
+## Puzzle rules
+ 
+The grid is split into irregular regions. Fill every empty cell so that:
+ 
+1. A region of N cells contains each number from 1 to N exactly once.
+2. Equal numbers never touch: horizontally, vertically or diagonally, even across regions.
+ 
+## Project status
+ 
+Tick each item when it works on the `main` branch.
+ 
+- [ ] Board parsing and clue validation
+- [ ] Backtracking solver
+- [ ] Branch and bound solver
+- [ ] Pygame simulation (play, pause, step, speed)
+- [ ] Side-by-side comparison
+- [ ] Benchmark script
+- [ ] Unit tests
+ 
+## Algorithms
+ 
+Both search a state-space tree: each node is a partly filled board, and each branch puts one number in one empty cell.
+ 
+| | Backtracking | Branch and bound |
+| --- | --- | --- |
+| Search order | Depth-first | Best live node first (`heapq`) |
+| Next cell | First empty cell, row by row | Empty cell with the fewest candidates |
+| Pruning | Rejects a number that breaks a rule | Rejects a board that cannot be completed |
+| Memory | One board and the recursion stack | A queue of boards |
+| Worst-case time | O(k^n) | O(k^n), with more work per node |
+ 
+`n` is the number of empty cells and `k` is the largest region size.
+ 
+### Lower bound
+ 
+Branch and bound treats the puzzle as minimising the number of cells that cannot be filled. A solution has cost 0.
+ 
+For each region:
+ 
+- **A** = empty cells with no legal number
+- **B** = missing numbers with no legal cell
+ 
+The lower bound is the sum of `max(A, B)` over all regions. A board with a bound of 1 or more is pruned. Among the rest, the one with the fewest empty cells is expanded first.
+ 
+## Project structure
+ 
 ```text
-tectonic_puzzle_game/
-│
-├── main.py                  # Entry point: initializes the app, game loop, and UI states
-├── config.py                # Global constants (grid sizes, colors, fonts, animation delays)
-│
-├── core/                    # Pure game logic & data structures (independent of UI)
+tectonic-solver/
+├── main.py                  # Starts the simulation
+├── requirements.txt
+├── core/
 │   ├── __init__.py
-│   ├── board.py             # Grid, Cell, and Region classes + rule validation logic
-│   └── generator.py         # Random region partitioning + clue removal (unique puzzle creator)
-│
-├── solvers/                 # DAA / Algorithm implementations
+│   ├── board.py             # Grid, regions, neighbours, puzzle loading
+│   └── rules.py             # Candidates and validation
+├── puzzles/
+│   └── puzzles.json         # Sample puzzles, 4x4 to 8x8
+├── solvers/
 │   ├── __init__.py
-│   ├── base_solver.py       # Abstract base class (tracks metrics: time, nodes, backtracks)
-│   ├── backtracking.py      # Standard recursive Backtracking solver
-│   └── branch_and_bound.py  # Optimized CSP solver (MRV heuristic + Forward Checking)
-│
-├── ui/                      # Visual rendering and user interaction
+│   ├── backtracking.py
+│   ├── bound.py             # Lower bound function
+│   └── branch_and_bound.py
+├── ui/
 │   ├── __init__.py
-│   ├── renderer.py          # Draws grid cells, thick region borders, numbers, and highlights
-│   ├── controls.py          # Buttons (New Game, Hint, Solve BT, Solve B&B, Difficulty)
-│   └── dashboard.py         # Side panel showing live algorithm metrics & comparison stats
-│
-├── assets/                  # Optional custom fonts, icons, or sound effects
-│   └── font.ttf
-│
-└── tests/                   # Unit tests to verify solver accuracy before UI integration
-    └── test_solvers.py      # Tests both algorithms on sample grids & benchmarks speed
+│   ├── board_view.py        # Grid, region borders, highlights
+│   ├── controls.py          # Play, pause, step, speed
+│   └── compare.py           # Side-by-side boards and live counts
+├── bench/
+│   ├── __init__.py
+│   └── run.py               # Timing and node counts, no animation
+└── tests/
+    ├── __init__.py
+    ├── test_core.py
+    ├── test_backtracking.py
+    └── test_branch_and_bound.py
 ```
-
+ 
+## Setup
+ 
+Requires Python 3.10 or later.
+ 
+```bash
+git clone <your-repository-url>
+cd tectonic-solver
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+ 
+`requirements.txt` needs one line:
+ 
+```text
+pygame
+```
+ 
+## Usage
+ 
+Run these from the project root once the matching files are built.
+ 
+```bash
+python main.py                   # Simulation
+python -m bench.run              # Benchmark
+python -m unittest discover      # Tests
+```
+ 
+## Puzzle format
+ 
+`regions` gives a region ID for each cell. `givens` holds the clues, with `0` for an empty cell.
+ 
+```json
+[
+  {
+    "name": "4x4-sample",
+    "regions": [
+      [0, 0, 1, 1],
+      [0, 1, 1, 1],
+      [2, 2, 2, 3],
+      [2, 2, 3, 3]
+    ],
+    "givens": [
+      [1, 0, 0, 4],
+      [0, 0, 3, 0],
+      [0, 2, 0, 0],
+      [0, 0, 0, 0]
+    ]
+  }
+]
+```
+ 
+This puzzle has exactly one solution:
+ 
+```text
+1 2 1 4
+3 5 3 2
+1 2 4 1
+3 5 3 2
+```
+ 
+## Solver interface
+ 
+Both solvers are generator functions, so the same code drives the simulation and the benchmark.
+ 
+```python
+def solve(puzzle):
+    # yields:  {"type": "place" | "remove" | "prune" | "expand" | "solved",
+    #           "cell": ..., "value": ..., "bound": ..., "grid": ...}
+    # returns: {"solved": ..., "grid": ...,
+    #           "stats": {"nodes": ..., "pruned": ..., "max_depth": ..., "peak_queue": ...}}
+    ...
+```
+ 
+A *node* is one number tried. Measure time in the benchmark only, never during animation.
+ 
+## Results
+ 
+To be filled from `python -m bench.run`.
+ 
+| Grid | Backtracking nodes | B&B nodes | Backtracking time (ms) | B&B time (ms) |
+| --- | --- | --- | --- | --- |
+| 4x4 | | | | |
+| 5x5 | | | | |
+| 6x6 | | | | |
+| 7x7 | | | | |
+| 8x8 | | | | |
+ 
+**Conclusion:** to be written after benchmarking.
+ 
+## Team
+ 
+| Member | Code | Tests and report |
+| --- | --- | --- |
+| Member A | `core/`, `puzzles/`, `main.py`, `ui/board_view.py` | Core tests, problem and architecture |
+| Member B | `solvers/backtracking.py`, `ui/controls.py`, `bench/` | Backtracking tests, results |
+| Member C | `solvers/bound.py`, `solvers/branch_and_bound.py`, `ui/compare.py` | B&B tests, conclusion |
+ 
 ## Contributing
-Contributions, bug reports, and feature requests are welcome!
-1. Fork the project.
-2. Create your feature branch (`git checkout -b feature/NewMode`).
-3. Commit your changes (`git commit -m "Add timed challenge mode"`).
-4. Push to the branch (`git push origin feature/NewMode`).
-5. Open a Pull Request.
-
-## License
-Distributed under the **MIT License**. See `LICENSE` for more information.
+ 
+1. Create a branch: `git checkout -b feature/short-name`
+2. Commit from your own GitHub account when a piece works.
+3. Open a pull request and get one teammate to review it.
+ 

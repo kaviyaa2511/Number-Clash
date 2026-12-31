@@ -32,23 +32,31 @@ def solve(board: Board):
                        "max_depth": int, "peak_queue": int}}
     """
     root = [row[:] for row in board.givens]
-    failed = {"solved": False, "grid": root, "stats": {}}
-    if not rules.validate(board, root) or lower_bound(board, root) >= UPPER_BOUND:
-        return failed
+    stats = {"nodes": 0, "pruned": 0, "max_depth": 0, "peak_queue": 0}
 
+    def event(kind, grid, bound, cell=None, value=None):
+        return {"type": kind, "cell": cell, "value": value, "bound": bound,
+                "grid": grid, "stats": dict(stats)}
+
+    def result(solved, grid):
+        return {"solved": solved, "grid": grid, "stats": dict(stats)}
+
+    if not rules.validate(board, root) or lower_bound(board, root) >= UPPER_BOUND:
+        return result(False, root)
+
+    start_empty = len(_empty_cells(root))
     order = count()  # tie-breaker, so the heap never compares grids
     # Entry: (lower bound, empty cells, tie-breaker, grid)
-    queue = [(0, len(_empty_cells(root)), next(order), root)]
+    queue = [(0, start_empty, next(order), root)]
+    stats["peak_queue"] = 1
 
     while queue:
         bound, _, _, grid = heapq.heappop(queue)  # best live node
-        yield {"type": "expand", "cell": None, "value": None,
-               "bound": bound, "grid": grid}
+        yield event("expand", grid, bound)
         empty = _empty_cells(grid)
         if not empty:
-            yield {"type": "solved", "cell": None, "value": None,
-                   "bound": 0, "grid": grid}
-            return {"solved": True, "grid": grid, "stats": {}}
+            yield event("solved", grid, 0)
+            return result(True, grid)
 
         # Branch on the most restricted cell
         r, c = min(empty, key=lambda cell: len(rules.candidates(board, grid, *cell)))
@@ -56,7 +64,14 @@ def solve(board: Board):
             child = [row[:] for row in grid]
             child[r][c] = value
             child_bound = lower_bound(board, child)
-            if child_bound < UPPER_BOUND:
-                heapq.heappush(queue, (child_bound, len(empty) - 1, next(order), child))
+            stats["nodes"] += 1
+            if child_bound >= UPPER_BOUND:
+                stats["pruned"] += 1
+                yield event("prune", child, child_bound, (r, c), value)
+                continue
+            heapq.heappush(queue, (child_bound, len(empty) - 1, next(order), child))
+            stats["peak_queue"] = max(stats["peak_queue"], len(queue))
+            stats["max_depth"] = max(stats["max_depth"], start_empty - len(empty) + 1)
+            yield event("place", child, child_bound, (r, c), value)
 
-    return failed
+    return result(False, root)

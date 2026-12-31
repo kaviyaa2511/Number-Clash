@@ -3,6 +3,7 @@
 Owner: Member A
 """
 
+import json
 from dataclasses import dataclass
 
 
@@ -22,6 +23,6 @@ class Board:
 
 
 def load_puzzles(path):
-    # TODO: read the JSON file and return a list of Board objects
     # TODO: reject grids whose regions and givens differ in size
-    raise NotImplementedError
+    with open(path, encoding="utf-8") as file:
+        return [Board(**item) for item in json.load(file)]

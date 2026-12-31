@@ -11,7 +11,8 @@ def solve(board: Board):
     """Yield step events, then return the result.
 
     Event:  {"type": "place" | "remove" | "prune" | "expand" | "solved",
-             "cell": (r, c), "value": int, "bound": int, "grid": list}
+             "cell": (r, c), "value": int, "bound": int, "grid": list,
+             "stats": dict (same keys as below, counts so far)}
     Return: {"solved": bool, "grid": list,
              "stats": {"nodes": int, "pruned": int,
                        "max_depth": int, "peak_queue": int}}

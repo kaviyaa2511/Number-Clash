@@ -1,5 +1,9 @@
 # Number Clash
+<<<<<<< HEAD
 
+=======
+ 
+>>>>>>> 2638f86740c51cf5895381b583bdd021452be417
 A Python project that solves the Tectonic (Suguru) number puzzle with **backtracking** and **branch and bound**, simulates both, and compares them. Built for a Design and Analysis of Algorithms (DAA) course.
 
 ## Contents
@@ -199,3 +203,7 @@ To be filled from `python -m bench.run`.
 1. Create a branch: `git checkout -b feature/short-name`
 2. Commit from your own GitHub account when a piece works.
 3. Open a pull request and get one teammate to review it.
+<<<<<<< HEAD
+=======
+ 
+>>>>>>> 2638f86740c51cf5895381b583bdd021452be417

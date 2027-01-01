@@ -2,7 +2,7 @@
 
 Owner: Member A
 
-Run:  python main.py          (your own solvers)
+Run:  python main.py          (solvers; press Tab to play)
       python main.py --demo   (fake events, only to preview the screen)
 """
 
@@ -17,9 +17,11 @@ from ui import demo, theme
 from ui.compare import draw_comparison
 from ui.controls import Controls
 from ui.board_view import draw_panel
+from ui.play import PlayScreen
 from ui.runner import Runner
 
 PUZZLES = Path(__file__).parent / "puzzles" / "puzzles.json"
+MODE_BUTTON = pygame.Rect(1048, 24, 200, 42)  # switches between the two screens
 
 
 class App:
@@ -29,6 +31,8 @@ class App:
         self.index = 0
         self.controls = Controls()
         self.load()
+        self.play = PlayScreen(self.puzzles)
+        self.playing_mode = False
 
     def load(self):
         board = self.puzzles[self.index]
@@ -39,6 +43,29 @@ class App:
             Runner("Branch and Bound", "Member C", second, board, theme.PURPLE),
         ]
         self.controls.reset()
+
+    def toggle_mode(self):
+        """Switch screens, staying on the same puzzle."""
+        self.controls.stop()
+        self.controls.dragging = False
+        if self.playing_mode:
+            if self.play.index != self.index:
+                self.index = self.play.index
+                self.load()
+        elif self.play.index != self.index:
+            self.play.load(self.index)  # same puzzle keeps the player's progress
+        self.playing_mode = not self.playing_mode
+
+    def handle(self, event):
+        clicked = (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
+                   and MODE_BUTTON.collidepoint(self.controls.mouse))
+        if clicked or (event.type == pygame.KEYDOWN and event.key == pygame.K_TAB):
+            self.toggle_mode()
+        elif self.playing_mode:
+            self.play.mouse = self.controls.mouse
+            self.play.handle(event)
+        else:
+            self.act(self.controls.handle(event))
 
     def act(self, action):
         if action == "restart":
@@ -51,6 +78,9 @@ class App:
                 runner.advance(1)
 
     def update(self, dt):
+        if self.playing_mode:
+            self.play.update(dt)
+            return
         if self.controls.finishing:
             for runner in self.runners:
                 runner.advance(3000)  # in chunks, so the window stays responsive
@@ -67,9 +97,20 @@ class App:
 
     def draw(self, surface):
         surface.fill(theme.BG)
-        board = self.puzzles[self.index]
         theme.text(surface, "Number Clash", (32, 20), 30, bold=True)
-        theme.text(surface, "Tectonic puzzle: Backtracking vs Branch and Bound", (32, 60), 16, theme.MUTED)
+        subtitle = ("Play the puzzle yourself" if self.playing_mode
+                    else "Tectonic puzzle: Backtracking vs Branch and Bound")
+        theme.text(surface, subtitle, (32, 60), 16, theme.MUTED)
+        hover = MODE_BUTTON.collidepoint(self.controls.mouse)
+        pygame.draw.rect(surface, theme.CARD_EDGE if hover else theme.CARD, MODE_BUTTON, border_radius=10)
+        pygame.draw.rect(surface, theme.CARD_EDGE, MODE_BUTTON, 1, border_radius=10)
+        label = "Watch solvers (Tab)" if self.playing_mode else "Play it yourself (Tab)"
+        theme.text(surface, label, MODE_BUTTON.center, 16, theme.TEXT, True, "center")
+        if self.playing_mode:
+            self.play.mouse = self.controls.mouse
+            self.play.draw(surface)
+            return
+        board = self.puzzles[self.index]
         self.controls.draw(surface, f"{board.name}  ({self.index + 1}/{len(self.puzzles)})")
         for runner, x in zip(self.runners, (32, 656)):
             draw_panel(surface, runner, pygame.Rect(x, 150, 592, 520))
@@ -98,7 +139,7 @@ def main():
             if event.type == pygame.QUIT:
                 pygame.quit()
                 return
-            app.act(app.controls.handle(event))
+            app.handle(event)
         app.update(dt)
         app.draw(canvas)
         window.fill(theme.BG)

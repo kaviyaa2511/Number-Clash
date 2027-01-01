@@ -25,13 +25,13 @@ The grid is split into irregular regions. Fill every empty cell so that:
 
 Tick each item when it works on the `main` branch.
 
-- [ ] Board parsing and clue validation
-- [ ] Backtracking solver
+- [x] Board parsing and clue validation
+- [x] Backtracking solver
 - [x] Branch and bound solver
 - [ ] Pygame simulation (play, pause, step, speed)
-- [ ] Side-by-side comparison
-- [ ] Benchmark script
-- [ ] Unit tests
+- [x] Side-by-side comparison
+- [x] Benchmark script
+- [x] Unit tests
 
 ## Algorithms
 
@@ -81,6 +81,7 @@ Number-Clash/
 │   ├── board_view.py        # Coloured board and live counts
 │   ├── runner.py            # Drives a solver step by step
 │   ├── demo.py              # Fake events for previewing
+│   ├── play.py              # Play screen with hints
 │   ├── controls.py          # Buttons, speed slider, shortcuts
 │   └── compare.py           # Comparison strip
 ├── bench/
@@ -90,6 +91,7 @@ Number-Clash/
     ├── __init__.py
     ├── test_core.py
     ├── test_backtracking.py
+    ├── test_play.py
     └── test_branch_and_bound.py
 ```
 
@@ -98,17 +100,11 @@ Number-Clash/
 Requires Python 3.10 or later.
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/kaviyaa2511/Number-Clash.git
 cd Number-Clash
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-```
-
-`requirements.txt` needs one line:
-
-```text
-pygame
 ```
 
 ## Usage
@@ -116,7 +112,7 @@ pygame
 Run these from the project root once the matching files are built.
 
 ```bash
-python main.py                   # Simulation
+python main.py                   # Simulation (Tab switches to play mode)
 python main.py --demo            # Preview the screen with fake events
 python -m bench.run              # Benchmark
 python -m unittest discover      # Tests
@@ -172,17 +168,14 @@ A *node* is one number tried. Measure time in the benchmark only, never during a
 
 ## Results
 
-To be filled from `python -m bench.run`.
+From `python -m bench.run` on the sample puzzle of each size. Times depend on the computer.
 
-| Grid | Backtracking nodes | B&B nodes | Backtracking time (ms) | B&B time (ms) |
-| --- | --- | --- | --- | --- |
-| 4x4 | | 12 | | |
-| 5x5 | | 39 | | |
-| 6x6 | | 41 | | |
-| 7x7 | | 48 | | |
-| 8x8 | | | | |
-
-B&B node counts are for the sample puzzle of each size.
+| Grid | Backtracking nodes | Improved BT nodes | B&B nodes | Backtracking time (ms) | Improved BT time (ms) | B&B time (ms) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4x4 | 12 | 12 | 12 | 0.08 | 0.52 | 0.66 |
+| 5x5 | 75 | 51 | 39 | 0.48 | 3.51 | 3.55 |
+| 6x6 | 678 | 45 | 41 | 4.65 | 5.19 | 5.66 |
+| 7x7 | 235 | 49 | 48 | 1.90 | 8.57 | 10.31 |
 
 ### Branch and bound compared with backtracking
 
@@ -192,7 +185,7 @@ B&B node counts are for the sample puzzle of each size.
 - **More memory:** live boards are stored in a queue.
 - **Limit on this puzzle:** every queued board has a bound of 0, so the tie-break on empty cells makes the search behave much like depth-first.
 
-**Conclusion:** to be written after the backtracking results are in.
+**Conclusion:** branch and bound explores fewer nodes than plain backtracking on the 5x5, 6x6 and 7x7 samples, and the same number on the 4x4. It is slower on all four because each node costs more. Improved backtracking (fewest candidates and forward checking) comes close to its node counts, which suggests that most of the saving comes from choosing the most restricted cell.
 
 ## Team
 
@@ -207,4 +200,3 @@ B&B node counts are for the sample puzzle of each size.
 1. Create a branch: `git checkout -b feature/short-name`
 2. Commit from your own GitHub account when a piece works.
 3. Open a pull request and get one teammate to review it.
-

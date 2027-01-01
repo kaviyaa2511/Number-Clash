@@ -1,12 +1,13 @@
 """Play screen: the user solves the puzzle.
 
 Click a cell, then type a number. N notes, Backspace erase, U undo,
-R restart, [ and ] change puzzle.
+H hint, R restart, [ and ] change puzzle.
 """
 
 import pygame
 
 from core import rules
+from solvers.backtracking import get_solution
 from ui import theme
 from ui.board_view import draw_board
 
@@ -33,11 +34,19 @@ class PlayScreen:
         self.note_mode = False
         self.seconds = 0.0
         self.solved = False
+        self.hints = 0
         self.message = "Click an empty cell to start."
 
     def largest_region(self):
         flat = [region for row in self.board.regions for region in row]
         return max(flat.count(region) for region in set(flat))
+
+    def region_size(self, r, c):
+        return len(self.board.region_cells(self.board.regions[r][c]))
+
+    def conflicts(self):
+        """Cells that currently break a rule."""
+        return rules.conflicts(self.board, self.values)
 
     def _editable(self):
         if not self.selected or self.solved:
@@ -49,9 +58,13 @@ class PlayScreen:
         self.history.append((r, c, self.values[r][c], set(self.notes[r][c])))
 
     def enter(self, number):
-        if not self._editable() or number > self.largest_region():
+        if not self._editable():
             return
         r, c = self.selected
+        size = self.region_size(r, c)
+        if not 1 <= number <= size:
+            self.message = f"This region only takes 1 to {size}."
+            return
         if self.note_mode:
             if not self.values[r][c]:
                 self._remember(r, c)
@@ -72,18 +85,43 @@ class PlayScreen:
             self._remember(r, c)
             self.values[r][c] = 0
             self.notes[r][c] = set()
+            self._after_move()
 
     def undo(self):
         if self.history and not self.solved:
             r, c, value, notes = self.history.pop()
             self.values[r][c], self.notes[r][c] = value, notes
             self.selected = (r, c)
+            self._after_move()
+
+    def hint(self):
+        """Fill one empty or wrong cell, preferring the selected one."""
+        if self.solved:
+            return
+        solution = get_solution(self.board)
+        if solution is None:
+            self.message = "This puzzle has no solution."
+            return
+        cells = [(r, c) for r, row in enumerate(solution)
+                 for c, value in enumerate(row) if self.values[r][c] != value]
+        if not cells:
+            return
+        r, c = self.selected if self.selected in cells else cells[0]
+        self._remember(r, c)
+        self.values[r][c] = solution[r][c]
+        self.notes[r][c] = set()
+        self.selected = (r, c)
+        self.hints += 1
+        self._after_move()
 
     def _after_move(self):
         if rules.is_solved(self.board, self.values):
             self.solved = True
             self.selected = None
-            self.message = f"You solved it in {self._clock()}!"
+            used = f" Hints used: {self.hints}." if self.hints else ""
+            self.message = f"You solved it in {self._clock()}!{used}"
+        elif self.conflicts():
+            self.message = "Red cells break a rule."
         else:
             self.message = "Keep going."
 
@@ -117,10 +155,12 @@ class PlayScreen:
             self.erase()
         elif name == "undo":
             self.undo()
+        elif name == "hint":
+            self.hint()
 
     def _key(self, event):
         keys = {pygame.K_n: "notes", pygame.K_BACKSPACE: "erase", pygame.K_DELETE: "erase",
-                pygame.K_u: "undo", pygame.K_r: "restart",
+                pygame.K_u: "undo", pygame.K_r: "restart", pygame.K_h: "hint",
                 pygame.K_LEFTBRACKET: "previous", pygame.K_RIGHTBRACKET: "next"}
         moves = {pygame.K_UP: (-1, 0), pygame.K_DOWN: (1, 0),
                  pygame.K_LEFT: (0, -1), pygame.K_RIGHT: (0, 1)}
@@ -178,6 +218,7 @@ class PlayScreen:
         # The shared painter draws regions and clues; numbers are added here.
         draw_board(surface, self.board, self.board.givens, BOARD_AREA)
         rows, cols, size, x0, y0 = self._grid_shape()
+        bad = self.conflicts()
         for r in range(rows):
             for c in range(cols):
                 box = pygame.Rect(x0 + c * size, y0 + r * size, size, size)
@@ -191,8 +232,11 @@ class PlayScreen:
                             inner.y + ((note - 1) // 3 * 2 + 1) * inner.height // 6)
                     theme.text(surface, note, spot, max(12, int(size * 0.2)),
                                theme.INK, anchor="center")
+                if (r, c) in bad:
+                    pygame.draw.rect(surface, theme.RED, box.inflate(-4, -4), 5,
+                                     border_radius=8)
                 if (r, c) == self.selected:
-                    pygame.draw.rect(surface, theme.INK, box.inflate(-8, -8), 4,
+                    pygame.draw.rect(surface, theme.INK, box.inflate(-14, -14), 3,
                                      border_radius=8)
 
     def _draw_panel(self, surface):
@@ -201,7 +245,8 @@ class PlayScreen:
         theme.text(surface, "Time", (x, 172), 15, theme.MUTED)
         theme.text(surface, self._clock(), (x, 194), 34, bold=True)
 
-        colour = theme.GREEN if self.solved else theme.TEXT
+        colour = (theme.GREEN if self.solved
+                  else theme.RED if self.conflicts() else theme.TEXT)
         theme.text(surface, self.message, (PANEL.centerx, 266), 17, colour, self.solved,
                    "center")
 
@@ -213,6 +258,7 @@ class PlayScreen:
                      pygame.Rect(x, 442, 150, 46), self.note_mode, theme.YELLOW)
         self._button(surface, "erase", "Erase", pygame.Rect(x + 165, 442, 150, 46))
         self._button(surface, "undo", "Undo", pygame.Rect(x + 330, 442, 150, 46))
+        self._button(surface, "hint", "Hint", pygame.Rect(x, 504, 480, 46))
         self._button(surface, "restart", "Restart puzzle", pygame.Rect(x, 690, 480, 46))
-        theme.text(surface, "Keys: numbers, arrows, Backspace, N, U, R, [ ]",
+        theme.text(surface, "Keys: numbers, arrows, Backspace, N, U, H, R, [ ], Tab",
                    (PANEL.centerx, 760), 14, theme.MUTED, anchor="center")

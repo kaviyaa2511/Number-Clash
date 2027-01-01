@@ -4,6 +4,7 @@ Owner: Aniritha
 """
 
 import time
+from functools import partial
 
 from core import rules
 from core.board import load_puzzles
@@ -40,14 +41,17 @@ def measure(solve, board):
 
 
 def main():
-    print("| Grid | Backtracking nodes | B&B nodes "
-          "| Backtracking time (ms) | B&B time (ms) |")
-    print("| --- | --- | --- | --- | --- |")
+    solvers = (backtracking.solve,
+               partial(backtracking.solve, improved=True),
+               branch_and_bound.solve)
+    print("| Grid | Backtracking nodes | Improved BT nodes | B&B nodes "
+          "| Backtracking time (ms) | Improved BT time (ms) | B&B time (ms) |")
+    print("| --- | --- | --- | --- | --- | --- | --- |")
     for board in load_puzzles("puzzles/puzzles.json"):
-        bt_nodes, bt_time = measure(backtracking.solve, board)
-        bb_nodes, bb_time = measure(branch_and_bound.solve, board)
+        nodes, times = zip(*(measure(solve, board) for solve in solvers))
         size = f"{len(board.givens)}x{len(board.givens[0])}"
-        print(f"| {size} | {bt_nodes} | {bb_nodes} | {bt_time:.2f} | {bb_time:.2f} |")
+        cells = [size, *map(str, nodes), *(f"{t:.2f}" for t in times)]
+        print("| " + " | ".join(cells) + " |")
 
 
 if __name__ == "__main__":

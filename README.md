@@ -27,7 +27,7 @@ Tick each item when it works on the `main` branch.
 
 - [ ] Board parsing and clue validation
 - [ ] Backtracking solver
-- [ ] Branch and bound solver
+- [x] Branch and bound solver
 - [ ] Pygame simulation (play, pause, step, speed)
 - [ ] Side-by-side comparison
 - [ ] Benchmark script
@@ -176,21 +176,31 @@ To be filled from `python -m bench.run`.
 
 | Grid | Backtracking nodes | B&B nodes | Backtracking time (ms) | B&B time (ms) |
 | --- | --- | --- | --- | --- |
-| 4x4 | | | | |
-| 5x5 | | | | |
-| 6x6 | | | | |
-| 7x7 | | | | |
+| 4x4 | | 12 | | |
+| 5x5 | | 39 | | |
+| 6x6 | | 41 | | |
+| 7x7 | | 48 | | |
 | 8x8 | | | | |
 
-**Conclusion:** to be written after benchmarking.
+B&B node counts are for the sample puzzle of each size.
+
+### Branch and bound compared with backtracking
+
+- **Stronger pruning:** the lower bound looks at every region, so a dead end is found before the search walks into it.
+- **Better cell choice:** branching on the most restricted cell creates fewer children.
+- **Higher cost per node:** each child needs a full bound calculation.
+- **More memory:** live boards are stored in a queue.
+- **Limit on this puzzle:** every queued board has a bound of 0, so the tie-break on empty cells makes the search behave much like depth-first.
+
+**Conclusion:** to be written after the backtracking results are in.
 
 ## Team
 
 | Member | Code | Tests and report |
 | --- | --- | --- |
-| Member A | `core/`, `puzzles/`, `main.py`, `ui/board_view.py` | Core tests, problem and architecture |
-| Member B | `solvers/backtracking.py`, `ui/controls.py`, `bench/` | Backtracking tests, results |
-| Member C | `solvers/bound.py`, `solvers/branch_and_bound.py`, `ui/compare.py` | B&B tests, conclusion |
+| Vinisha | `core/`, playable game mode | Core tests, rules and architecture |
+| Aniritha | `solvers/backtracking.py`, `bench/` | Backtracking tests, results |
+| Kaviyaa | `solvers/bound.py`, `solvers/branch_and_bound.py` | B&B tests, conclusion |
 
 ## Contributing
 

@@ -7,11 +7,10 @@ Run:  python main.py          (solvers; press Tab to play)
 """
 
 import sys
-from pathlib import Path
 
 import pygame
 
-from core.board import load_puzzles
+from core.generator import generate
 from solvers import backtracking, branch_and_bound
 from ui import demo, theme
 from ui.compare import draw_comparison
@@ -20,14 +19,15 @@ from ui.board_view import draw_panel
 from ui.play import PlayScreen
 from ui.runner import Runner
 
-PUZZLES = Path(__file__).parent / "puzzles" / "puzzles.json"
+SIZES = (4, 5, 6, 7)
 MODE_BUTTON = pygame.Rect(1048, 24, 200, 42)  # switches between the two screens
+NEW_BUTTON = pygame.Rect(868, 24, 165, 42)
 
 
 class App:
     def __init__(self, demo_mode=False):
         self.demo_mode = demo_mode
-        self.puzzles = load_puzzles(PUZZLES)
+        self.puzzles = [generate(n) for n in SIZES]  # new on every start
         self.index = 0
         self.controls = Controls()
         self.load()
@@ -44,6 +44,15 @@ class App:
         ]
         self.controls.reset()
 
+    def new_puzzle(self):
+        """Replace the puzzle on screen with a new one of the same size."""
+        index = self.play.index if self.playing_mode else self.index
+        self.puzzles[index] = generate(SIZES[index])  # the play screen shares this list
+        if index == self.index:
+            self.load()
+        if index == self.play.index:
+            self.play.load(index)
+
     def toggle_mode(self):
         """Switch screens, staying on the same puzzle."""
         self.controls.stop()
@@ -59,8 +68,12 @@ class App:
     def handle(self, event):
         clicked = (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
                    and MODE_BUTTON.collidepoint(self.controls.mouse))
+        new = (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
+               and NEW_BUTTON.collidepoint(self.controls.mouse))
         if clicked or (event.type == pygame.KEYDOWN and event.key == pygame.K_TAB):
             self.toggle_mode()
+        elif new or (event.type == pygame.KEYDOWN and event.key == pygame.K_g):
+            self.new_puzzle()
         elif self.playing_mode:
             self.play.mouse = self.controls.mouse
             self.play.handle(event)
@@ -106,6 +119,10 @@ class App:
         pygame.draw.rect(surface, theme.CARD_EDGE, MODE_BUTTON, 1, border_radius=10)
         label = "Watch solvers (Tab)" if self.playing_mode else "Play it yourself (Tab)"
         theme.text(surface, label, MODE_BUTTON.center, 16, theme.TEXT, True, "center")
+        hover = NEW_BUTTON.collidepoint(self.controls.mouse)
+        pygame.draw.rect(surface, theme.CARD_EDGE if hover else theme.CARD, NEW_BUTTON, border_radius=10)
+        pygame.draw.rect(surface, theme.CARD_EDGE, NEW_BUTTON, 1, border_radius=10)
+        theme.text(surface, "New puzzle (G)", NEW_BUTTON.center, 16, theme.TEXT, True, "center")
         if self.playing_mode:
             self.play.mouse = self.controls.mouse
             self.play.draw(surface)

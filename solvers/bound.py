@@ -1,7 +1,6 @@
-"""Lower bound on the cells that cannot be filled.
-
-Owner: Kaviyaa
-"""
+'''
+Lower bound on the cells that cannot be filled.
+'''
 
 from core import rules
 from core.board import Board

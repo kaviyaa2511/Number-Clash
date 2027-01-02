@@ -1,6 +1,4 @@
 """Tests for the bound and branch and bound.
-
-Owner: Kaviyaa
 """
 
 import unittest

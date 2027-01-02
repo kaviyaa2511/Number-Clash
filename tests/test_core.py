@@ -1,6 +1,4 @@
 """Tests for board and rules.
-
-Owner: Member A
 """
 
 import unittest

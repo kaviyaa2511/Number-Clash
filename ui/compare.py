@@ -1,7 +1,5 @@
-"""Comparison strip under the two boards.
-
-Owner: Member C
-
+"""
+Comparison strip under the two boards.
 Everything shown here comes from the two runs. Nothing is hard-coded.
 """
 

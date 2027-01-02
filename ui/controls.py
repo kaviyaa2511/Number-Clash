@@ -1,7 +1,5 @@
-"""Buttons, speed slider and keyboard shortcuts.
-
-Owner: Member B
-
+"""
+Buttons, speed slider and keyboard shortcuts.
 Space play/pause, Right step, R restart, F finish,
 Up/Down speed, [ and ] change puzzle.
 """

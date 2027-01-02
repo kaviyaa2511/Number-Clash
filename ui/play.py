@@ -1,5 +1,5 @@
-"""Play screen: the user solves the puzzle.
-
+"""
+Play screen: the user solves the puzzle.
 Click a cell, then type a number. N notes, Backspace erase, U undo,
 H hint, R restart, [ and ] change puzzle.
 """

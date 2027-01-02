@@ -1,6 +1,4 @@
 """Grid, regions, neighbours and puzzle loading.
-
-Owner: Member A
 """
 
 import json

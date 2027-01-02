@@ -1,7 +1,5 @@
-"""Best-first (least cost) branch and bound.
-
-Owner: Kaviyaa
-
+"""
+Best-first (least cost) branch and bound.
 Cost of a board = cells that can never be filled. A solution costs 0,
 so any board whose lower bound reaches UPPER_BOUND is pruned.
 """

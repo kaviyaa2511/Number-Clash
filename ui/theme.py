@@ -1,6 +1,5 @@
-"""Colours, fonts and small drawing helpers. Change the look here.
-
-Owner: Member A
+"""
+Colours, fonts and small drawing helpers. Change the look here.
 """
 
 from functools import lru_cache

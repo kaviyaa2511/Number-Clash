@@ -1,7 +1,5 @@
-"""Fake events so the screen can be previewed before the solvers exist.
-
-Owner: Member B
-
+"""
+Fake events so the screen can be previewed before the solvers exist.
 This is NOT a solver: it writes random numbers and never checks a rule.
 Never use it in a review.
 """

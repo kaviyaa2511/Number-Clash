@@ -1,6 +1,4 @@
 """Rules shared by both solvers.
-
-Owner: Member A
 """
 
 

@@ -1,6 +1,4 @@
 """Tests for backtracking.
-
-Owner: Aniritha
 """
 
 import unittest

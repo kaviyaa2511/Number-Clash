@@ -1,13 +1,9 @@
 """Starts the simulation.
-
-Owner: Member A
-
 Run:  python main.py          (solvers; press Tab to play)
       python main.py --demo   (fake events, only to preview the screen)
 """
 
 import sys
-
 import pygame
 
 from core.generator import generate

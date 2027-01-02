@@ -1,6 +1,5 @@
-"""Drives one solver generator and remembers what to show.
-
-Owner: Member B
+"""
+Drives one solver generator and remembers what to show.
 """
 
 import time

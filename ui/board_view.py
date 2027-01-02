@@ -1,6 +1,4 @@
 """Draws one solver panel: the coloured board and its live numbers.
-
-Owner: Member A
 """
 
 from functools import lru_cache

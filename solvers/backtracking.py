@@ -1,6 +1,4 @@
 """Depth-first backtracking.
-
-
 """
 
 from core.board import Board

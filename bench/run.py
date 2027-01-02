@@ -1,6 +1,4 @@
 """Timing and node counts, without animation.
-
-Owner: Aniritha
 """
 
 import time
